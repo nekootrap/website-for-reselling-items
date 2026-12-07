@@ -1,0 +1,22 @@
+package ru.skypro.homework.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import javax.validation.constraints.Size;
+
+// DTO для смены пароля пользователя
+@Data
+@Schema(description = "Данные для обновления пароля")
+public class NewPassword {
+
+    // текущий пароль пользователя
+    @Size(min = 8, max = 16)
+    @Schema(description = "текущий пароль", minLength = 8, maxLength = 16)
+    private String currentPassword;
+
+    // новый пароль, который хочет поставить пользователь
+    @Size(min = 8, max = 16)
+    @Schema(description = "новый пароль", minLength = 8, maxLength = 16)
+    private String newPassword;
+}
