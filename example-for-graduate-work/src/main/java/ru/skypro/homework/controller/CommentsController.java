@@ -6,8 +6,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +23,7 @@ import ru.skypro.homework.constant.ApiConstants;
 import ru.skypro.homework.dto.Comment;
 import ru.skypro.homework.dto.Comments;
 import ru.skypro.homework.dto.CreateOrUpdateComment;
+import ru.skypro.homework.service.CommentService;
 
 import javax.validation.Valid;
 
@@ -29,8 +32,11 @@ import javax.validation.Valid;
 @CrossOrigin(value = ApiConstants.FRONTEND_ORIGIN)
 @RestController
 @RequestMapping("/ads")
+@RequiredArgsConstructor
 @Tag(name = "Комментарии")
 public class CommentsController {
+
+    private final CommentService commentService;
 
     // Получение всех комментариев конкретного объявления
     @Operation(summary = "Получение комментариев объявления")
@@ -46,7 +52,7 @@ public class CommentsController {
     @GetMapping("/{id}/comments")
     public ResponseEntity<Comments> getComments(@PathVariable Integer id) {
         log.debug("Вызван метод получения комментариев для объявления id={}", id);
-        return ResponseEntity.ok(new Comments());
+        return ResponseEntity.ok(commentService.getComments(id));
     }
 
     // Добавление нового комментария к объявлению
@@ -62,12 +68,10 @@ public class CommentsController {
     })
     @PostMapping("/{id}/comments")
     public ResponseEntity<Comment> addComment(@PathVariable Integer id,
-                                              @Valid @RequestBody CreateOrUpdateComment commentDto) {
+                                              @Valid @RequestBody CreateOrUpdateComment commentDto,
+                                              Authentication authentication) {
         log.debug("Вызван метод добавления комментария к объявлению id={}", id);
-        Comment comment = new Comment();
-        comment.setPk(ApiConstants.DEFAULT_STUB_ID);
-        comment.setText(commentDto.getText());
-        return ResponseEntity.ok(comment);
+        return ResponseEntity.ok(commentService.addComment(id, commentDto, authentication.getName()));
     }
 
     // Удаление комментария по id объявления и id комментария
@@ -80,8 +84,10 @@ public class CommentsController {
     })
     @DeleteMapping("/{adId}/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable Integer adId,
-                                              @PathVariable Integer commentId) {
+                                              @PathVariable Integer commentId,
+                                              Authentication authentication) {
         log.debug("Вызван метод удаления комментария id={} у объявления id={}", commentId, adId);
+        commentService.deleteComment(adId, commentId, authentication);
         return ResponseEntity.ok().build();
     }
 
@@ -100,11 +106,9 @@ public class CommentsController {
     @PatchMapping("/{adId}/comments/{commentId}")
     public ResponseEntity<Comment> updateComment(@PathVariable Integer adId,
                                                  @PathVariable Integer commentId,
-                                                 @Valid @RequestBody CreateOrUpdateComment commentDto) {
+                                                 @Valid @RequestBody CreateOrUpdateComment commentDto,
+                                                 Authentication authentication) {
         log.debug("Вызван метод обновления комментария id={} у объявления id={}", commentId, adId);
-        Comment comment = new Comment();
-        comment.setPk(commentId);
-        comment.setText(commentDto.getText());
-        return ResponseEntity.ok(comment);
+        return ResponseEntity.ok(commentService.updateComment(adId, commentId, commentDto, authentication));
     }
 }

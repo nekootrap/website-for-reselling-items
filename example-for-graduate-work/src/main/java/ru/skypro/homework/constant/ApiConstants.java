@@ -4,7 +4,8 @@ package ru.skypro.homework.constant;
 public final class ApiConstants {
 
     public static final String FRONTEND_ORIGIN = "http://localhost:3000";
-    public static final int DEFAULT_STUB_ID = 0;
+    public static final String ROLE_PREFIX = "ROLE_";
+    public static final String IMAGES_URL_PREFIX = "/images/";
 
     private ApiConstants() {
     }

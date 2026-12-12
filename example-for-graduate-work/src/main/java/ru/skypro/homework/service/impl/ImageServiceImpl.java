@@ -1,0 +1,97 @@
+package ru.skypro.homework.service.impl;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+import ru.skypro.homework.constant.ApiConstants;
+import ru.skypro.homework.exception.ResourceNotFoundException;
+import ru.skypro.homework.service.ImageService;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
+
+// Реализация сервиса хранения изображений в локальной файловой системе
+@Slf4j
+@Service
+public class ImageServiceImpl implements ImageService {
+
+    private final Path imagesRoot;
+
+    public ImageServiceImpl(@Value("${app.images.dir:images}") String imagesDir) {
+        this.imagesRoot = Paths.get(imagesDir).toAbsolutePath().normalize();
+    }
+
+    @Override
+    public String saveImage(MultipartFile image) {
+        if (image == null || image.isEmpty()) {
+            throw new IllegalArgumentException("Файл изображения не может быть пустым");
+        }
+        try {
+            Files.createDirectories(imagesRoot);
+            String extension = extractExtension(image.getOriginalFilename());
+            String fileName = UUID.randomUUID() + extension;
+            Path targetPath = resolveSafePath(fileName);
+            Files.write(targetPath, image.getBytes());
+            log.debug("Сохранено изображение: {}", targetPath);
+            return ApiConstants.IMAGES_URL_PREFIX + fileName;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Не удалось сохранить изображение", e);
+        }
+    }
+
+    @Override
+    public byte[] loadImage(String fileName) {
+        Path targetPath = resolveSafePath(fileName);
+        if (!Files.exists(targetPath) || Files.isDirectory(targetPath)) {
+            throw new ResourceNotFoundException("Изображение не найдено: " + fileName);
+        }
+        try {
+            return Files.readAllBytes(targetPath);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Не удалось прочитать изображение", e);
+        }
+    }
+
+    @Override
+    public void deleteImage(String imageUrl) {
+        if (!StringUtils.hasText(imageUrl) || !imageUrl.startsWith(ApiConstants.IMAGES_URL_PREFIX)) {
+            return;
+        }
+        String fileName = imageUrl.substring(ApiConstants.IMAGES_URL_PREFIX.length());
+        try {
+            Path targetPath = resolveSafePath(fileName);
+            Files.deleteIfExists(targetPath);
+        } catch (IOException | IllegalArgumentException e) {
+            log.warn("Не удалось удалить старое изображение {}: {}", imageUrl, e.getMessage());
+        }
+    }
+
+    private Path resolveSafePath(String fileName) {
+        if (!StringUtils.hasText(fileName)) {
+            throw new IllegalArgumentException("Имя файла не должно быть пустым");
+        }
+        Path resolved = imagesRoot.resolve(fileName).normalize();
+        if (!resolved.startsWith(imagesRoot)) {
+            throw new IllegalArgumentException("Недопустимый путь к файлу изображения");
+        }
+        return resolved;
+    }
+
+    private String extractExtension(String originalFilename) {
+        if (!StringUtils.hasText(originalFilename)) {
+            return "";
+        }
+        int dotIndex = originalFilename.lastIndexOf('.');
+        if (dotIndex < 0) {
+            return "";
+        }
+        String ext = originalFilename.substring(dotIndex).replaceAll("[^a-zA-Z0-9.]", "");
+        return ext.length() <= 10 ? ext : "";
+    }
+}
