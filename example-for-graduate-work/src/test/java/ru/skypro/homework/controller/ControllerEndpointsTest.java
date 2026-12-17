@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -138,9 +139,10 @@ class ControllerEndpointsTest {
                 .andExpect(jsonPath("$.firstName").value("Petr"))
                 .andExpect(jsonPath("$.lastName").value("Petrov"));
 
-        // Обновление аватара и получение по URL
+        // Обновление аватара и получение по URL с корректным Content-Type
+        byte[] avatarBytes = new byte[]{10, 20, 30};
         MockMultipartFile avatar = new MockMultipartFile(
-                "image", "avatar.png", MediaType.IMAGE_PNG_VALUE, new byte[]{10, 20, 30}
+                "image", "avatar.png", MediaType.IMAGE_PNG_VALUE, avatarBytes
         );
         mockMvc.perform(multipart("/users/me/image")
                         .file(avatar)
@@ -152,8 +154,33 @@ class ControllerEndpointsTest {
                 .andExpect(status().isOk());
 
         UserEntity updatedUser = userRepository.findByEmail("user@mail.ru").orElseThrow();
+        assertTrue(updatedUser.getImage().startsWith("/images/"));
         mockMvc.perform(get(updatedUser.getImage()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(content().bytes(avatarBytes));
+
+        // Повторное обновление аватара заменяет старый файл новым
+        byte[] newAvatarBytes = new byte[]{40, 50, 60};
+        MockMultipartFile newAvatar = new MockMultipartFile(
+                "image", "avatar2.jpg", MediaType.IMAGE_JPEG_VALUE, newAvatarBytes
+        );
+        mockMvc.perform(multipart("/users/me/image")
+                        .file(newAvatar)
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
+                        .with(httpBasic("user@mail.ru", "password123")))
                 .andExpect(status().isOk());
+
+        UserEntity userWithSecondAvatar = userRepository.findByEmail("user@mail.ru").orElseThrow();
+        mockMvc.perform(get(updatedUser.getImage()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(userWithSecondAvatar.getImage()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(content().bytes(newAvatarBytes));
 
         // Смена пароля: неверный старый пароль -> 400
         mockMvc.perform(post("/users/set_password")
@@ -254,6 +281,59 @@ class ControllerEndpointsTest {
                             return request;
                         })
                         .with(httpBasic("owner@mail.ru", "password123")))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(new byte[]{4, 5, 6}));
+
+        // Проверяем, что обновленная картинка объявления отдается по URL из ExtendedAd
+        MvcResult adDetailsResult = mockMvc.perform(get("/ads/" + adId)
+                        .with(httpBasic("other@mail.ru", "password123")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adImageUrl = objectMapper.readTree(adDetailsResult.getResponse().getContentAsString())
+                .get("image").asText();
+        assertTrue(adImageUrl.startsWith("/images/"));
+        mockMvc.perform(get(adImageUrl))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(content().bytes(new byte[]{4, 5, 6}));
+
+        // Чужой пользователь не может обновить картинку чужого объявления -> 403
+        mockMvc.perform(multipart("/ads/" + adId + "/image")
+                        .file(newImage)
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
+                        .with(httpBasic("other@mail.ru", "password123")))
+                .andExpect(status().isForbidden());
+
+        // Загрузка пустой картинки возвращает 400, а запрос несуществующей картинки -> 404
+        MockMultipartFile emptyImage = new MockMultipartFile(
+                "image", "empty.png", MediaType.IMAGE_PNG_VALUE, new byte[0]
+        );
+        mockMvc.perform(multipart("/ads/" + adId + "/image")
+                        .file(emptyImage)
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
+                        .with(httpBasic("owner@mail.ru", "password123")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/images/nonexistent-image.png"))
+                .andExpect(status().isNotFound());
+
+        // Загружаем аватар для other и проверяем, что он отображается в authorImage комментария
+        MockMultipartFile otherAvatar = new MockMultipartFile(
+                "image", "other.png", MediaType.IMAGE_PNG_VALUE, new byte[]{7, 8, 9}
+        );
+        mockMvc.perform(multipart("/users/me/image")
+                        .file(otherAvatar)
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
+                        .with(httpBasic("other@mail.ru", "password123")))
                 .andExpect(status().isOk());
 
         // Другой пользователь добавляет комментарий
@@ -271,7 +351,10 @@ class ControllerEndpointsTest {
         mockMvc.perform(get("/ads/" + adId + "/comments")
                         .with(httpBasic("owner@mail.ru", "password123")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.count").value(1));
+                .andExpect(jsonPath("$.count").value(1))
+                .andExpect(jsonPath("$.results[0].authorImage").value(
+                        userRepository.findByEmail("other@mail.ru").orElseThrow().getImage()
+                ));
 
         // Владелец объявления (но не комментария) не может изменять/удалять чужой комментарий -> 403
         mockMvc.perform(patch("/ads/" + adId + "/comments/" + commentId)
