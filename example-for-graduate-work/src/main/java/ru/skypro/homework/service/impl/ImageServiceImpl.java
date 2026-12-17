@@ -2,6 +2,7 @@ package ru.skypro.homework.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,12 +15,21 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.UUID;
 
 // Реализация сервиса хранения изображений в локальной файловой системе
 @Slf4j
 @Service
 public class ImageServiceImpl implements ImageService {
+
+    private static final int MAX_EXTENSION_LENGTH = 10;
+    private static final Map<String, String> CONTENT_TYPE_EXTENSIONS = Map.of(
+            MediaType.IMAGE_PNG_VALUE, ".png",
+            MediaType.IMAGE_JPEG_VALUE, ".jpg",
+            MediaType.IMAGE_GIF_VALUE, ".gif",
+            "image/webp", ".webp"
+    );
 
     private final Path imagesRoot;
 
@@ -34,7 +44,7 @@ public class ImageServiceImpl implements ImageService {
         }
         try {
             Files.createDirectories(imagesRoot);
-            String extension = extractExtension(image.getOriginalFilename());
+            String extension = extractExtension(image.getOriginalFilename(), image.getContentType());
             String fileName = UUID.randomUUID() + extension;
             Path targetPath = resolveSafePath(fileName);
             Files.write(targetPath, image.getBytes());
@@ -83,15 +93,19 @@ public class ImageServiceImpl implements ImageService {
         return resolved;
     }
 
-    private String extractExtension(String originalFilename) {
-        if (!StringUtils.hasText(originalFilename)) {
-            return "";
+    private String extractExtension(String originalFilename, String contentType) {
+        if (StringUtils.hasText(originalFilename)) {
+            int dotIndex = originalFilename.lastIndexOf('.');
+            if (dotIndex >= 0) {
+                String ext = originalFilename.substring(dotIndex).replaceAll("[^a-zA-Z0-9.]", "");
+                if (ext.length() <= MAX_EXTENSION_LENGTH) {
+                    return ext;
+                }
+            }
         }
-        int dotIndex = originalFilename.lastIndexOf('.');
-        if (dotIndex < 0) {
-            return "";
+        if (StringUtils.hasText(contentType)) {
+            return CONTENT_TYPE_EXTENSIONS.getOrDefault(contentType, "");
         }
-        String ext = originalFilename.substring(dotIndex).replaceAll("[^a-zA-Z0-9.]", "");
-        return ext.length() <= 10 ? ext : "";
+        return "";
     }
 }
