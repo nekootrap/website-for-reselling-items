@@ -18,7 +18,9 @@ import ru.skypro.homework.security.SecurityAccessHelper;
 import ru.skypro.homework.service.CommentService;
 import ru.skypro.homework.service.UserService;
 
-// Реализация сервиса управления комментариями и проверки прав доступа
+/**
+ * Реализация сервиса управления комментариями с проверкой прав автора и роли администратора.
+ */
 @Service
 @RequiredArgsConstructor
 public class CommentServiceImpl implements CommentService {
@@ -28,6 +30,9 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
     private final UserService userService;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public Comments getComments(Integer adId) {
@@ -37,6 +42,9 @@ public class CommentServiceImpl implements CommentService {
         return commentMapper.toCommentsDto(commentRepository.findAllByAdId(adId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Comment addComment(Integer adId, CreateOrUpdateComment dto, String userEmail) {
@@ -51,6 +59,9 @@ public class CommentServiceImpl implements CommentService {
         return commentMapper.toDto(commentRepository.save(entity));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void deleteComment(Integer adId, Integer commentId, Authentication authentication) {
@@ -58,6 +69,9 @@ public class CommentServiceImpl implements CommentService {
         commentRepository.delete(comment);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Comment updateComment(Integer adId, Integer commentId, CreateOrUpdateComment dto, Authentication authentication) {

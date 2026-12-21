@@ -3,7 +3,9 @@ package ru.skypro.homework.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-// DTO с подробной информацией об объявлении и контактами автора
+/**
+ * DTO с подробной информацией об объявлении и контактными данными автора.
+ */
 @Data
 @Schema(description = "Подробная информация об объявлении")
 public class ExtendedAd {

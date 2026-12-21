@@ -18,7 +18,10 @@ import ru.skypro.homework.dto.Role;
 import ru.skypro.homework.entity.UserEntity;
 import ru.skypro.homework.repository.UserRepository;
 
-// Реализация UserDetailsManager для хранения и загрузки пользователей из БД через UserRepository
+/**
+ * Пользовательская реализация {@link UserDetailsManager} для загрузки, создания,
+ * обновления и удаления пользователей в базе данных через {@link UserRepository}.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,13 @@ public class CustomUserDetailsManager implements UserDetailsManager {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Загружает пользователя по логину (email) из базы данных.
+     *
+     * @param username логин (email) пользователя
+     * @return данные пользователя {@link UserDetails}
+     * @throws UsernameNotFoundException если пользователь не найден
+     */
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -39,6 +49,11 @@ public class CustomUserDetailsManager implements UserDetailsManager {
         return new CustomUserDetails(entity);
     }
 
+    /**
+     * Создаёт и сохраняет нового пользователя в базе данных.
+     *
+     * @param user данные нового пользователя
+     */
     @Override
     @Transactional
     public void createUser(UserDetails user) {
@@ -62,6 +77,11 @@ public class CustomUserDetailsManager implements UserDetailsManager {
         log.debug("Создан пользователь в БД: {}", entity.getEmail());
     }
 
+    /**
+     * Обновляет данные существующего пользователя в базе данных.
+     *
+     * @param user обновлённые данные пользователя
+     */
     @Override
     @Transactional
     public void updateUser(UserDetails user) {
@@ -82,12 +102,23 @@ public class CustomUserDetailsManager implements UserDetailsManager {
         userRepository.save(entity);
     }
 
+    /**
+     * Удаляет пользователя по логину (email) при его наличии.
+     *
+     * @param username логин (email) пользователя
+     */
     @Override
     @Transactional
     public void deleteUser(String username) {
         userRepository.findByEmail(username).ifPresent(userRepository::delete);
     }
 
+    /**
+     * Изменяет пароль текущего аутентифицированного пользователя после проверки старого пароля.
+     *
+     * @param oldPassword текущий пароль в открытом виде
+     * @param newPassword новый пароль в открытом виде
+     */
     @Override
     @Transactional
     public void changePassword(String oldPassword, String newPassword) {
@@ -106,6 +137,12 @@ public class CustomUserDetailsManager implements UserDetailsManager {
         userRepository.save(entity);
     }
 
+    /**
+     * Проверяет, зарегистрирован ли пользователь с указанным логином (email).
+     *
+     * @param username логин (email) пользователя
+     * @return {@code true}, если пользователь существует
+     */
     @Override
     @Transactional(readOnly = true)
     public boolean userExists(String username) {

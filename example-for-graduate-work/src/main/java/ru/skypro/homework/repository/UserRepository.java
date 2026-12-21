@@ -5,7 +5,9 @@ import ru.skypro.homework.entity.UserEntity;
 
 import java.util.Optional;
 
-// Репозиторий для работы с таблицей пользователей
+/**
+ * Spring Data JPA репозиторий для работы с пользователями ({@link UserEntity}).
+ */
 public interface UserRepository extends JpaRepository<UserEntity, Integer> {
 
     // поиск пользователя по логину (email)

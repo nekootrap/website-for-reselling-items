@@ -16,7 +16,9 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-// Сущность комментария в таблице comments
+/**
+ * JPA-сущность комментария к объявлению, отображаемая на таблицу {@code comments}.
+ */
 @Entity
 @Table(name = "comments")
 @Getter

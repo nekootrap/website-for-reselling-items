@@ -6,12 +6,22 @@ import ru.skypro.homework.constant.ApiConstants;
 import ru.skypro.homework.dto.Role;
 import ru.skypro.homework.entity.UserEntity;
 
-// Утилита для проверки прав владельца ресурса или роли ADMIN
+/**
+ * Вспомогательный класс для проверки прав доступа к объявлениям и комментариям.
+ */
 public final class SecurityAccessHelper {
 
     private SecurityAccessHelper() {
     }
 
+    /**
+     * Проверяет, является ли текущий пользователь автором ресурса или администратором ({@code ADMIN}).
+     *
+     * @param author         автор изменяемого или удаляемого ресурса
+     * @param currentUser    текущий авторизованный пользователь из БД
+     * @param authentication данные аутентификации Spring Security
+     * @throws AccessDeniedException если у пользователя нет прав на изменение чужого ресурса
+     */
     public static void verifyAuthorOrAdmin(UserEntity author, UserEntity currentUser, Authentication authentication) {
         boolean isAdmin = currentUser.getRole() == Role.ADMIN
                 || (authentication != null && authentication.getAuthorities().stream()

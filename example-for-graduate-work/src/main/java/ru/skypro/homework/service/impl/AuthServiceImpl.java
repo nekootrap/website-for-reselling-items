@@ -12,7 +12,9 @@ import ru.skypro.homework.mapper.UserMapper;
 import ru.skypro.homework.security.CustomUserDetails;
 import ru.skypro.homework.service.AuthService;
 
-// Реализация сервиса авторизации и регистрации пользователей в БД
+/**
+ * Реализация сервиса авторизации и регистрации пользователей в базе данных.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -21,6 +23,13 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder encoder;
     private final UserMapper userMapper;
 
+    /**
+     * Проверяет наличие пользователя в БД и совпадение пароля через {@link PasswordEncoder}.
+     *
+     * @param userName логин (email) пользователя
+     * @param password пароль в открытом виде
+     * @return {@code true}, если пользователь найден и пароль совпадает
+     */
     @Override
     public boolean login(String userName, String password) {
         if (!manager.userExists(userName)) {
@@ -30,6 +39,12 @@ public class AuthServiceImpl implements AuthService {
         return encoder.matches(password, userDetails.getPassword());
     }
 
+    /**
+     * Создаёт нового пользователя в БД с шифрованием пароля и ролью по умолчанию {@link Role#USER}.
+     *
+     * @param register данные регистрации пользователя
+     * @return {@code true}, если пользователь успешно зарегистрирован, и {@code false}, если логин уже занят
+     */
     @Override
     public boolean register(Register register) {
         if (manager.userExists(register.getUsername())) {

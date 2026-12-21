@@ -9,7 +9,9 @@ import ru.skypro.homework.dto.UpdateUser;
 import ru.skypro.homework.dto.User;
 import ru.skypro.homework.entity.UserEntity;
 
-// Маппер для перевода между UserEntity и DTO пользователя
+/**
+ * MapStruct-маппер для преобразования между сущностью {@link UserEntity} и DTO пользователя.
+ */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
 

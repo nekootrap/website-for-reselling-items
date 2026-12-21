@@ -19,7 +19,9 @@ import ru.skypro.homework.service.AdService;
 import ru.skypro.homework.service.ImageService;
 import ru.skypro.homework.service.UserService;
 
-// Реализация сервиса управления объявлениями и проверки прав доступа
+/**
+ * Реализация сервиса управления объявлениями с проверкой прав автора и роли администратора.
+ */
 @Service
 @RequiredArgsConstructor
 public class AdServiceImpl implements AdService {
@@ -29,12 +31,18 @@ public class AdServiceImpl implements AdService {
     private final UserService userService;
     private final ImageService imageService;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public Ads getAllAds() {
         return adMapper.toAdsDto(adRepository.findAll());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Ad addAd(CreateOrUpdateAd properties, MultipartFile image, String userEmail) {
@@ -45,12 +53,18 @@ public class AdServiceImpl implements AdService {
         return adMapper.toDto(adRepository.save(entity));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public ExtendedAd getAd(Integer id) {
         return adMapper.toExtendedDto(findAdOrThrow(id));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void removeAd(Integer id, Authentication authentication) {
@@ -60,6 +74,9 @@ public class AdServiceImpl implements AdService {
         imageService.deleteImage(oldImage);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Ad updateAd(Integer id, CreateOrUpdateAd properties, Authentication authentication) {
@@ -68,12 +85,18 @@ public class AdServiceImpl implements AdService {
         return adMapper.toDto(adRepository.save(ad));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public Ads getAdsMe(String userEmail) {
         return adMapper.toAdsDto(adRepository.findAllByAuthorEmail(userEmail));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public byte[] updateImage(Integer id, MultipartFile image, Authentication authentication) {

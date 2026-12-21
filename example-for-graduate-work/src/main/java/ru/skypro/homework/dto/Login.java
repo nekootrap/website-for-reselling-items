@@ -5,7 +5,9 @@ import lombok.Data;
 
 import javax.validation.constraints.Size;
 
-// DTO для входа пользователя в систему
+/**
+ * DTO с учётными данными для входа пользователя в систему.
+ */
 @Data
 @Schema(description = "Данные для авторизации пользователя")
 public class Login {

@@ -7,7 +7,9 @@ import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
 
-// DTO для создания или изменения объявления
+/**
+ * DTO с данными для создания нового или редактирования существующего объявления.
+ */
 @Data
 @Schema(description = "Данные для создания или обновления объявления")
 public class CreateOrUpdateAd {

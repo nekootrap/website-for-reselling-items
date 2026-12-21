@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 import java.util.Collections;
 import java.util.List;
 
-// DTO-обертка для списка комментариев
+/**
+ * DTO-обёртка для списка комментариев и их общего количества.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

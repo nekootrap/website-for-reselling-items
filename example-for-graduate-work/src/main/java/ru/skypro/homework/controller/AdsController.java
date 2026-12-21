@@ -32,7 +32,9 @@ import ru.skypro.homework.service.AdService;
 
 import javax.validation.Valid;
 
-// Контроллер для работы с объявлениями
+/**
+ * REST-контроллер для управления объявлениями и их изображениями.
+ */
 @Slf4j
 @CrossOrigin(value = ApiConstants.FRONTEND_ORIGIN)
 @RestController

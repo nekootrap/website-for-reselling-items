@@ -16,7 +16,9 @@ import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.ImageService;
 import ru.skypro.homework.service.UserService;
 
-// Реализация сервиса работы с профилем пользователя
+/**
+ * Реализация сервиса управления профилем, паролем и аватаром пользователя.
+ */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -26,6 +28,9 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final ImageService imageService;
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void setPassword(String email, NewPassword newPassword) {
@@ -37,12 +42,18 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public User getUser(String email) {
         return userMapper.toDto(findUserEntityByEmail(email));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public UpdateUser updateUser(String email, UpdateUser updateUser) {
@@ -52,6 +63,9 @@ public class UserServiceImpl implements UserService {
         return userMapper.toUpdateUserDto(saved);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public void updateUserImage(String email, MultipartFile image) {
@@ -63,6 +77,9 @@ public class UserServiceImpl implements UserService {
         imageService.deleteImage(oldImage);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional(readOnly = true)
     public UserEntity findUserEntityByEmail(String email) {

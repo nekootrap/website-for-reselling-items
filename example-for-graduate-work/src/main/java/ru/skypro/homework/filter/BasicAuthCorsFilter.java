@@ -10,6 +10,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+/**
+ * Фильтр для добавления заголовка {@code Access-Control-Allow-Credentials: true}
+ * к ответам сервера при работе с Basic-аутентификацией со стороны фронтенда.
+ */
 @Component
 public class BasicAuthCorsFilter extends OncePerRequestFilter {
 

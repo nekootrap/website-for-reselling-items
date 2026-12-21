@@ -6,7 +6,9 @@ import lombok.Data;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 
-// DTO для создания или редактирования комментария
+/**
+ * DTO с текстом для создания или редактирования комментария.
+ */
 @Data
 @Schema(description = "Текст комментария")
 public class CreateOrUpdateComment {

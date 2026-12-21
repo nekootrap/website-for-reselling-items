@@ -13,7 +13,10 @@ import ru.skypro.homework.dto.Role;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
-// Конфигурация Spring Security с Basic-аутентификацией и ролевым доступом
+/**
+ * Конфигурация Spring Security: настройка цепочки фильтров, правил доступа по URL и ролям,
+ * Basic-аутентификации и кодировщика паролей BCrypt.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)

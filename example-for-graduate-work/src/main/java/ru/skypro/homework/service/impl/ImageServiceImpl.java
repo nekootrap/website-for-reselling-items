@@ -18,7 +18,9 @@ import java.nio.file.Paths;
 import java.util.Map;
 import java.util.UUID;
 
-// Реализация сервиса хранения изображений в локальной файловой системе
+/**
+ * Реализация сервиса хранения изображений в локальной файловой системе.
+ */
 @Slf4j
 @Service
 public class ImageServiceImpl implements ImageService {
@@ -33,10 +35,18 @@ public class ImageServiceImpl implements ImageService {
 
     private final Path imagesRoot;
 
+    /**
+     * Создаёт сервис хранения изображений с заданной корневой директорией.
+     *
+     * @param imagesDir путь к директории для сохранения изображений
+     */
     public ImageServiceImpl(@Value("${app.images.dir:images}") String imagesDir) {
         this.imagesRoot = Paths.get(imagesDir).toAbsolutePath().normalize();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String saveImage(MultipartFile image) {
         if (image == null || image.isEmpty()) {
@@ -55,6 +65,9 @@ public class ImageServiceImpl implements ImageService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public byte[] loadImage(String fileName) {
         Path targetPath = resolveSafePath(fileName);
@@ -68,6 +81,9 @@ public class ImageServiceImpl implements ImageService {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void deleteImage(String imageUrl) {
         if (!StringUtils.hasText(imageUrl) || !imageUrl.startsWith(ApiConstants.IMAGES_URL_PREFIX)) {

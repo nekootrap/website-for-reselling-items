@@ -11,7 +11,9 @@ import ru.skypro.homework.entity.UserEntity;
 import java.util.Collection;
 import java.util.List;
 
-// Обертка над UserEntity для работы со Spring Security
+/**
+ * Адаптер сущности {@link UserEntity} к интерфейсу {@link UserDetails} для интеграции со Spring Security.
+ */
 @Getter
 @RequiredArgsConstructor
 public class CustomUserDetails implements UserDetails {

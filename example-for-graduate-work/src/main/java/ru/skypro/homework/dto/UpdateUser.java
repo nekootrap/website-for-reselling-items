@@ -6,7 +6,9 @@ import lombok.Data;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-// DTO для обновления данных профиля пользователя
+/**
+ * DTO для обновления контактных данных профиля пользователя.
+ */
 @Data
 @Schema(description = "Обновляемая информация о пользователе")
 public class UpdateUser {

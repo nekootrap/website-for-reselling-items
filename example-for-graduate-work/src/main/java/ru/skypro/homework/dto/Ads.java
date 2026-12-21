@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 import java.util.Collections;
 import java.util.List;
 
-// DTO-обертка для списка объявлений и их количества
+/**
+ * DTO-обёртка для списка объявлений и их общего количества.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

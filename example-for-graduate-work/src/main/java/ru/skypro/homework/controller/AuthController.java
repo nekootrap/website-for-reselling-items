@@ -19,7 +19,9 @@ import ru.skypro.homework.service.AuthService;
 
 import javax.validation.Valid;
 
-// Контроллер для входа и регистрации пользователей
+/**
+ * REST-контроллер для входа и регистрации пользователей.
+ */
 @Slf4j
 @CrossOrigin(value = ApiConstants.FRONTEND_ORIGIN)
 @RestController

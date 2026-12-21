@@ -1,6 +1,8 @@
 package ru.skypro.homework.exception;
 
-// Исключение, когда запрашиваемый ресурс не найден в БД
+/**
+ * Исключение, выбрасываемое в случае отсутствия запрашиваемой сущности или файла изображения.
+ */
 public class ResourceNotFoundException extends RuntimeException {
 
     public ResourceNotFoundException(String message) {

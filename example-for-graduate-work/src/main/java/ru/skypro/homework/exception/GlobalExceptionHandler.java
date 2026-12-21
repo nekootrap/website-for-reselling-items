@@ -9,7 +9,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// Централизованный обработчик исключений для возврата корректных HTTP-статусов
+/**
+ * Глобальный обработчик исключений контроллеров для возврата соответствующих HTTP-статусов.
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

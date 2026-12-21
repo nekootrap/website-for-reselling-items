@@ -6,7 +6,9 @@ import ru.skypro.homework.entity.CommentEntity;
 import java.util.List;
 import java.util.Optional;
 
-// Репозиторий для работы с таблицей комментариев
+/**
+ * Spring Data JPA репозиторий для работы с комментариями ({@link CommentEntity}).
+ */
 public interface CommentRepository extends JpaRepository<CommentEntity, Integer> {
 
     // получить все комментарии для конкретного объявления

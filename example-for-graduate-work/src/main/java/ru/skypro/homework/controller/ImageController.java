@@ -18,7 +18,9 @@ import ru.skypro.homework.service.ImageService;
 
 import java.util.Locale;
 
-// Контроллер для отдачи загруженных изображений объявлений и аватаров
+/**
+ * REST-контроллер для отдачи загруженных изображений объявлений и аватаров пользователей.
+ */
 @Slf4j
 @CrossOrigin(value = ApiConstants.FRONTEND_ORIGIN)
 @RestController

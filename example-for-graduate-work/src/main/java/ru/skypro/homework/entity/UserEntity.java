@@ -21,7 +21,9 @@ import javax.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-// Сущность пользователя в таблице users
+/**
+ * JPA-сущность пользователя системы, отображаемая на таблицу {@code users}.
+ */
 @Entity
 @Table(name = "users")
 @Getter

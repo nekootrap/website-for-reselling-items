@@ -12,7 +12,9 @@ import ru.skypro.homework.entity.CommentEntity;
 import java.util.Collections;
 import java.util.List;
 
-// Маппер для перевода между CommentEntity и DTO комментариев
+/**
+ * MapStruct-маппер для преобразования между сущностью {@link CommentEntity} и DTO комментариев.
+ */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CommentMapper {
 

@@ -6,7 +6,9 @@ import lombok.Data;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 
-// DTO для смены пароля пользователя
+/**
+ * DTO для смены пароля текущего пользователя.
+ */
 @Data
 @Schema(description = "Данные для обновления пароля")
 public class NewPassword {

@@ -3,7 +3,9 @@ package ru.skypro.homework.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-// DTO для карточки объявления в общем списке
+/**
+ * DTO для краткого отображения карточки объявления в общем списке.
+ */
 @Data
 @Schema(description = "Краткая информация об объявлении")
 public class Ad {

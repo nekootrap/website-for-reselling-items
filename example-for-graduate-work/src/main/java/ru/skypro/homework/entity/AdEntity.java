@@ -20,7 +20,9 @@ import javax.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-// Сущность объявления в таблице ads
+/**
+ * JPA-сущность объявления, отображаемая на таблицу {@code ads}.
+ */
 @Entity
 @Table(name = "ads")
 @Getter
