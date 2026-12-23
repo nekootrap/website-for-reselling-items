@@ -2,7 +2,7 @@
 
 Серверная часть (backend) веб-приложения для публикации объявлений, комментариев и управления профилями пользователей на базе **Java 11** и **Spring Boot**.
 
-## 📌 Описание проекта
+## Описание проекта
 
 Приложение реализует REST API согласно спецификации `openapi.yaml` и работает в связке с готовым React-фронтендом (`front-react-avito:v1.21` на `http://localhost:3000`).
 
@@ -27,7 +27,7 @@
 - **Тестирование:** JUnit 5, Spring Boot Test, Spring Security Test, MockMvc, H2 Database (`MODE=PostgreSQL`)
 - **Контейнеризация:** Docker (запуск фронтенда и `Dockerfile` для бэкенда)
 
-## 📁 Структура проекта
+## Структура проекта
 
 Исходный код приложения расположен в каталоге `example-for-graduate-work`:
 - `controller` — REST-контроллеры (`AuthController`, `UsersController`, `AdsController`, `CommentsController`, `ImageController`)
@@ -41,7 +41,7 @@
 - `config` / `filter` / `constant` — настройки безопасности, CORS-фильтр и константы
 - `resources/db/changelog` — скрипты миграций Liquibase
 
-## 🚀 Запуск проекта
+## Запуск проекта
 
 ### 1. Запуск фронтенда (Docker)
 ```bash
